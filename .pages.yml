@@ -9,3 +9,209 @@ media:
     output: /assets # path written into content
     categories: [image]
     rename: safe
+
+components:
+  status:
+    type: select
+    label: Status
+    required: true
+    default: draft
+    options:
+      values:
+        - { value: draft, label: Draft }
+        - { value: published, label: Published }
+        - { value: archived, label: Archived }
+  created:
+    type: date
+    label: Planted
+    required: true
+    options:
+      format: yyyy-MM-dd
+  updated:
+    type: date
+    label: Last tended
+    default: ''
+    options:
+      format: yyyy-MM-dd
+  description:
+    type: text
+    label: Summary
+    description: One or two sentences. Used for cards, SEO and RSS.
+  topics:
+    type: reference
+    label: Topics
+    options:
+      collection: topics
+      multiple: true
+      search: title
+  tags:
+    type: string
+    label: Tags
+    list: true
+    description: lowercase-kebab-case
+    pattern:
+      regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+      message: Use lowercase-kebab-case
+  body:
+    type: rich-text
+    label: Content
+    options:
+      media: images
+
+content:
+  - name: garden
+    label: Garden
+    type: group
+    items:
+      - name: notes
+        label: Notes
+        icon: Plant01
+        type: collection
+        path: src/content/notes
+        subfolders: false
+        exclude: [_template.md]
+        filename:
+          template: '{primary}.md'
+          field: create
+        view:
+          fields: [title, stage, status, updated]
+          sort: [updated, created, title]
+          search: [title, tags]
+          default: { sort: updated, order: desc }
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, component: description }
+          - { name: status, component: status }
+          - name: stage
+            type: select
+            label: Maturity
+            default: seedling
+            options:
+              values:
+                - { value: seedling, label: '🌱 Seedling' }
+                - { value: budding, label: '🌿 Budding' }
+                - { value: evergreen, label: '🌳 Evergreen' }
+          - name: confidence
+            type: select
+            label: Epistemic status
+            options:
+              placeholder: (optional)
+              values: [speculative, exploring, fairly-confident, confident]
+          - { name: created, component: created }
+          - { name: updated, component: updated }
+          - { name: topics, component: topics }
+          - { name: tags, component: tags }
+          - { name: body, component: body }
+
+      - name: articles
+        label: Articles
+        icon: News01
+        type: collection
+        path: src/content/articles
+        subfolders: false
+        exclude: [_template.md]
+        filename: { template: '{primary}.md', field: create }
+        view:
+          fields: [title, status, created]
+          default: { sort: created, order: desc }
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, component: description, required: true }
+          - { name: status, component: status }
+          - { name: cover, type: image, label: Cover image }
+          - { name: featured, type: boolean, default: false }
+          - { name: created, component: created }
+          - { name: updated, component: updated }
+          - { name: topics, component: topics }
+          - { name: tags, component: tags }
+          - { name: body, component: body }
+
+      - name: bookmarks
+        label: Bookmarks
+        icon: Bookmark01
+        type: collection
+        path: src/content/bookmarks
+        subfolders: false
+        exclude: [_template.md]
+        filename: { template: '{primary}.md', field: create }
+        view:
+          fields: [title, source, status, created]
+          default: { sort: created, order: desc }
+        fields:
+          - { name: title, type: string, required: true }
+          - name: url
+            type: string
+            required: true
+            pattern: { regex: '^https?://.+', message: Must be a full URL }
+          - { name: author, type: string }
+          - { name: source, type: string, label: Site / publication }
+          - { name: via, type: string, label: Found via (URL or name) }
+          - { name: description, component: description }
+          - { name: status, component: status }
+          - { name: created, component: created, label: Saved }
+          - { name: topics, component: topics }
+          - { name: tags, component: tags }
+          - { name: body, component: body, label: My annotation }
+
+      - name: projects
+        label: Projects
+        icon: Briefcase01
+        type: collection
+        path: src/content/projects
+        subfolders: false
+        exclude: [_template.md]
+        filename: { template: '{primary}.md', field: create }
+        view:
+          fields: [title, projectStatus, status, updated]
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, component: description }
+          - { name: status, component: status }
+          - name: projectStatus
+            type: select
+            label: Project status
+            default: active
+            options:
+              values: [active, paused, complete, abandoned]
+          - { name: repo, type: string, label: Repository URL }
+          - { name: website, type: string, label: Website URL }
+          - { name: created, component: created, label: Started }
+          - { name: updated, component: updated }
+          - { name: topics, component: topics }
+          - { name: tags, component: tags }
+          - { name: body, component: body }
+
+      - name: topics
+        label: Topics
+        icon: Hierarchy
+        type: collection
+        path: src/content/topics
+        subfolders: false
+        exclude: [_template.md]
+        filename: { template: '{primary}.md', field: create }
+        view:
+          fields: [title, featured, status]
+          default: { sort: title, order: asc }
+        fields:
+          - { name: title, type: string, required: true }
+          - { name: description, component: description }
+          - { name: status, component: status }
+          - {
+              name: featured,
+              type: boolean,
+              label: Pin on home page,
+              default: false,
+            }
+          - { name: created, component: created }
+          - { name: updated, component: updated }
+          - { name: body, component: body, label: Introduction }
+
+  - name: settings
+    label: Site settings
+    type: file
+    path: src/data/site.yml
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: description, type: text }
+      - { name: author, type: string }
+      - { name: intro, type: rich-text, label: Home page intro }
