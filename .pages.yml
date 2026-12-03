@@ -5,8 +5,8 @@
 media:
   - name: images
     label: Images
-    input: src/assets # repo folder
-    output: /assets # path written into content
+    input: src/assets/media # repo folder
+    output: '@media' # path written into content
     categories: [image]
     rename: safe
 
@@ -75,6 +75,7 @@ content:
           field: create
         view:
           fields: [title, stage, status, updated]
+          primary: title
           sort: [updated, created, title]
           search: [title, tags]
           default: { sort: updated, order: desc }
@@ -206,6 +207,7 @@ content:
           - { name: updated, component: updated }
           - { name: body, component: body, label: Introduction }
 
+  
   - name: settings
     label: Site settings
     type: file
