@@ -5,4 +5,5 @@ stage: seedling
 created: 2026-12-02
 topics: []
 ---
-![](/assets/acid-001-be-warned-12-sleeve-2x.png)
+
+![](@media/acid-001-be-warned-12-sleeve-2x.png)

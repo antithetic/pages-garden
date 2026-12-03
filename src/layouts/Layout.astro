@@ -1,9 +1,11 @@
 ---
 interface Props {
-  title: string
+  title?: string
+  // Markdown pages that use this as `layout:` pass their frontmatter here.
+  frontmatter?: { title?: string }
 }
 
-const { title } = Astro.props
+const { title = Astro.props.frontmatter?.title ?? 'Garden Acid' } = Astro.props
 ---
 
 <!doctype html>

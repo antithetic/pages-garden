@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content'
+import Layout from '../../layouts/Layout.astro'
+import { getGarden, urlFor } from '../../lib/garden'
+
+export async function getStaticPaths() {
+  const garden = await getGarden()
+  return garden.entries.map((entry) => ({
+    params: { collection: entry.collection, id: entry.id },
+    props: { entry },
+  }))
+}
+
+const { entry } = Astro.props
+const { Content } = await render(entry)
+const backlinks = (await getGarden()).backlinksOf(entry)
+const { title, status, created, updated } = entry.data
+const fmt = (d: Date) => d.toISOString().slice(0, 10)
+---
+
+<Layout title={title}>
+  <article>
+    <p>
+      {entry.collection}
+      {'stage' in entry.data && <> · {entry.data.stage}</>}
+      {status !== 'published' && <> · {status}</>}
+    </p>
+    <h1>{title}</h1>
+    <p>
+      Planted <time datetime={fmt(created)}>{fmt(created)}</time>
+      {
+        updated && (
+          <>
+            {' '}
+            · Tended <time datetime={fmt(updated)}>{fmt(updated)}</time>
+          </>
+        )
+      }
+    </p>
+    <Content />
+    {
+      backlinks.length > 0 && (
+        <section>
+          <h2>Linked from</h2>
+          <ul>
+            {backlinks.map(({ entry: from, context }) => (
+              <li>
+                <a href={urlFor(from)}>{from.data.title}</a>
+                <p>{context}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </article>
+</Layout>
