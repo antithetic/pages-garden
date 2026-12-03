@@ -1,0 +1,11 @@
+# Pages CMS configuration (place at repo root as .pages.yml).
+# Field names here MUST match the Zod schemas in src/content.config.ts.
+# Docs: https://pagescms.org/docs/configuration/
+
+media:
+  - name: images
+    label: Images
+    input: src/assets # repo folder
+    output: /assets # path written into content
+    categories: [image]
+    rename: safe
