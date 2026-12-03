@@ -5,8 +5,8 @@
 media:
   - name: images
     label: Images
-    input: public/media          # repo folder
-    output: /media               # path written into content
+    input: public/media # repo folder
+    output: /media # path written into content
     categories: [image]
     rename: safe
 
@@ -30,7 +30,7 @@ components:
   updated:
     type: date
     label: Last tended
-    default: ""
+    default: ''
     options:
       format: yyyy-MM-dd
   description:
@@ -88,9 +88,9 @@ content:
             default: seedling
             options:
               values:
-                - { value: seedling, label: "🌱 Seedling" }
-                - { value: budding, label: "🌿 Budding" }
-                - { value: evergreen, label: "🌳 Evergreen" }
+                - { value: seedling, label: '🌱 Seedling' }
+                - { value: budding, label: '🌿 Budding' }
+                - { value: evergreen, label: '🌳 Evergreen' }
           - name: confidence
             type: select
             label: Epistemic status
@@ -196,7 +196,12 @@ content:
           - { name: title, type: string, required: true }
           - { name: description, component: description }
           - { name: status, component: status }
-          - { name: featured, type: boolean, label: Pin on home page, default: false }
+          - {
+              name: featured,
+              type: boolean,
+              label: Pin on home page,
+              default: false,
+            }
           - { name: created, component: created }
           - { name: updated, component: updated }
           - { name: body, component: body, label: Introduction }

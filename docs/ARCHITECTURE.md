@@ -54,12 +54,12 @@ Example files referenced below live in [`docs/examples/`](examples/). They are *
 
 ### 1.3 Storage, querying, rendering
 
-| Concern | Approach |
-|---|---|
-| Storage | `src/content/<type>/<slug>.md`, flat per type (`subfolders: false` in Pages CMS) |
-| Validation | Zod schemas in `src/content.config.ts`. A build fails on bad frontmatter, which is the safety net for CMS edits |
-| Querying | `getCollection(type, filter)` wrapped in **one module** (`src/lib/garden.ts`) that applies status filtering, sorting, and the link graph |
-| Rendering | `render(entry)` → `<Content />` inside a shared layout. Static generation via `getStaticPaths()` |
+| Concern    | Approach                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage    | `src/content/<type>/<slug>.md`, flat per type (`subfolders: false` in Pages CMS)                                                         |
+| Validation | Zod schemas in `src/content.config.ts`. A build fails on bad frontmatter, which is the safety net for CMS edits                          |
+| Querying   | `getCollection(type, filter)` wrapped in **one module** (`src/lib/garden.ts`) that applies status filtering, sorting, and the link graph |
+| Rendering  | `render(entry)` → `<Content />` inside a shared layout. Static generation via `getStaticPaths()`                                         |
 
 ### 1.4 GitHub's role
 
@@ -70,19 +70,19 @@ Example files referenced below live in [`docs/examples/`](examples/). They are *
 
 ### 1.5 Limitations and considerations
 
-| Limitation | Status | Mitigation |
-|---|---|---|
-| No rendered preview of your Astro layout inside Pages CMS | ⚠️ (I found no preview feature in the config docs) | Rely on fast rebuilds plus your host's deploy previews. Keep `status: draft` until you're happy |
-| `select` fields have a **fixed** value list, with no "create new" option | ✅ | Use a free `string` list for tags. Use a `reference` to the `topics` collection for curated taxonomy |
-| `reference` fields store the **file path** by default (`src/content/topics/astro.md`) | ✅ | Normalize to an id in the Zod schema (see example). Don't depend on the `{name}` token until you've tested what it emits |
-| Renaming an entry in Pages CMS renames the file but doesn't update references or links to it | ✅ rename is a supported operation. ⚠️ that it doesn't rewrite referrers | Build-time **dead-link warnings** (in `garden.ts`). Consider `operations: { rename: false }` once a note is published |
-| A `reference` field targets **one** collection | ✅ (`options.collection` is singular) | Express cross-type relations with inline links, not frontmatter |
-| Large folders can time out | ✅ | `large: true` on the collection. Not needed for hundreds of notes |
-| Dates are stored as formatted **strings** | ✅ | `z.coerce.date()` in the schema |
-| The rich-text editor preserves simple MDX component tags but recommends source mode for complex MDX | ✅ | Default to `.md`. Reserve `.mdx` for rare interactive pieces you edit locally |
-| Wikilinks (`[[Note]]`) in the visual editor | ⚠️ the editor may escape `[[` on round-trip | Another reason to use standard Markdown links as the canonical syntax |
-| Astro 7 renders Markdown with **Sätteri** by default. remark/rehype plugins need `@astrojs/markdown-remark` + `processor: unified()` | ✅ | The recommended design uses **no Markdown plugins**, so this doesn't affect you |
-| Node ≥ 22.12 required (since Astro 6) | ✅ | Pin it in `.nvmrc` and in your host settings |
+| Limitation                                                                                                                           | Status                                                                   | Mitigation                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| No rendered preview of your Astro layout inside Pages CMS                                                                            | ⚠️ (I found no preview feature in the config docs)                       | Rely on fast rebuilds plus your host's deploy previews. Keep `status: draft` until you're happy                          |
+| `select` fields have a **fixed** value list, with no "create new" option                                                             | ✅                                                                       | Use a free `string` list for tags. Use a `reference` to the `topics` collection for curated taxonomy                     |
+| `reference` fields store the **file path** by default (`src/content/topics/astro.md`)                                                | ✅                                                                       | Normalize to an id in the Zod schema (see example). Don't depend on the `{name}` token until you've tested what it emits |
+| Renaming an entry in Pages CMS renames the file but doesn't update references or links to it                                         | ✅ rename is a supported operation. ⚠️ that it doesn't rewrite referrers | Build-time **dead-link warnings** (in `garden.ts`). Consider `operations: { rename: false }` once a note is published    |
+| A `reference` field targets **one** collection                                                                                       | ✅ (`options.collection` is singular)                                    | Express cross-type relations with inline links, not frontmatter                                                          |
+| Large folders can time out                                                                                                           | ✅                                                                       | `large: true` on the collection. Not needed for hundreds of notes                                                        |
+| Dates are stored as formatted **strings**                                                                                            | ✅                                                                       | `z.coerce.date()` in the schema                                                                                          |
+| The rich-text editor preserves simple MDX component tags but recommends source mode for complex MDX                                  | ✅                                                                       | Default to `.md`. Reserve `.mdx` for rare interactive pieces you edit locally                                            |
+| Wikilinks (`[[Note]]`) in the visual editor                                                                                          | ⚠️ the editor may escape `[[` on round-trip                              | Another reason to use standard Markdown links as the canonical syntax                                                    |
+| Astro 7 renders Markdown with **Sätteri** by default. remark/rehype plugins need `@astrojs/markdown-remark` + `processor: unified()` | ✅                                                                       | The recommended design uses **no Markdown plugins**, so this doesn't affect you                                          |
+| Node ≥ 22.12 required (since Astro 6)                                                                                                | ✅                                                                       | Pin it in `.nvmrc` and in your host settings                                                                             |
 
 ---
 
@@ -90,28 +90,28 @@ Example files referenced below live in [`docs/examples/`](examples/). They are *
 
 ### 2.1 Essential vs optional
 
-| Feature | Tier | Why |
-|---|---|---|
-| **Notes** with maturity stages | **Essential (MVP)** | The heart of a garden. Stages (seedling/budding/evergreen) give you permission to publish half-formed ideas |
-| **Evergreen notes** | **Essential, but as a stage** | An evergreen is a note that has matured. Modeling it as its own type forces file moves and URL changes when an idea grows |
-| **Articles** | Essential | Long-form, "finished" writing. Different reading layout, included in RSS |
-| **Topics** | Essential | Curated hub pages ("Maps of Content") that make the garden navigable without a rigid hierarchy |
-| **Backlinks** | **Essential** | Cheap at build time and the single biggest "garden" signal |
-| **Drafts / status** | Essential | Needed from day one because Pages CMS commits straight to the repo |
-| **Tags** | Essential (light) | Loose, low-ceremony grouping. Tag index pages are cheap |
-| **Bookmarks** | Phase 2 | High-value and low-effort, but not needed to launch |
-| **Projects** | Phase 2 | Same as bookmarks |
-| **Full-text search** | Phase 2 (Pagefind) | Essential once you pass ~50 entries. Zero runtime cost until used |
-| **RSS + sitemap** | Phase 2 | Official integrations, about 30 minutes of work |
-| **Graph visualization** | **Optional** | Delightful, rarely navigational. The data (`/graph.json`) is cheap, but the UI is the costly part |
-| Wikilinks, transclusion, hover previews, stacked notes, git-derived "last tended" dates, OG image generation | Optional | Each is self-contained and can be added without touching the content model |
+| Feature                                                                                                      | Tier                          | Why                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Notes** with maturity stages                                                                               | **Essential (MVP)**           | The heart of a garden. Stages (seedling/budding/evergreen) give you permission to publish half-formed ideas               |
+| **Evergreen notes**                                                                                          | **Essential, but as a stage** | An evergreen is a note that has matured. Modeling it as its own type forces file moves and URL changes when an idea grows |
+| **Articles**                                                                                                 | Essential                     | Long-form, "finished" writing. Different reading layout, included in RSS                                                  |
+| **Topics**                                                                                                   | Essential                     | Curated hub pages ("Maps of Content") that make the garden navigable without a rigid hierarchy                            |
+| **Backlinks**                                                                                                | **Essential**                 | Cheap at build time and the single biggest "garden" signal                                                                |
+| **Drafts / status**                                                                                          | Essential                     | Needed from day one because Pages CMS commits straight to the repo                                                        |
+| **Tags**                                                                                                     | Essential (light)             | Loose, low-ceremony grouping. Tag index pages are cheap                                                                   |
+| **Bookmarks**                                                                                                | Phase 2                       | High-value and low-effort, but not needed to launch                                                                       |
+| **Projects**                                                                                                 | Phase 2                       | Same as bookmarks                                                                                                         |
+| **Full-text search**                                                                                         | Phase 2 (Pagefind)            | Essential once you pass ~50 entries. Zero runtime cost until used                                                         |
+| **RSS + sitemap**                                                                                            | Phase 2                       | Official integrations, about 30 minutes of work                                                                           |
+| **Graph visualization**                                                                                      | **Optional**                  | Delightful, rarely navigational. The data (`/graph.json`) is cheap, but the UI is the costly part                         |
+| Wikilinks, transclusion, hover previews, stacked notes, git-derived "last tended" dates, OG image generation | Optional                      | Each is self-contained and can be added without touching the content model                                                |
 
 ### 2.2 Garden conventions worth adopting
 
 - **Epistemic status**: an optional one-liner like "speculative" or "fairly confident". 💡 Store it as `confidence` (select). It costs nothing and is very garden-native.
 - **Planted / tended dates** instead of "published": `created` + `updated`, both shown.
 - **Non-chronological home page**: show topics, recently tended notes, and evergreens rather than a reverse-chronological feed.
-- **Links in context**: backlinks show the *sentence* that contains the link, not just a title (implemented in the `garden.ts` sketch).
+- **Links in context**: backlinks show the _sentence_ that contains the link, not just a title (implemented in the `garden.ts` sketch).
 
 ---
 
@@ -162,25 +162,25 @@ Example files referenced below live in [`docs/examples/`](examples/). They are *
 
 All types share a **base**:
 
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `title` | string | ✓ | Also drives the filename on create |
-| `description` | text | | Used for SEO, cards, and RSS. 💡 Required for articles |
-| `status` | `draft \| published \| archived` | ✓ (default `draft`) | |
-| `created` | date `yyyy-MM-dd` | ✓ | Pages CMS defaults it to today ✅ |
-| `updated` | date | | Set manually when you "tend" a note |
-| `topics` | reference[] → topics | | Stored as paths, normalized to ids |
-| `tags` | string[] | | Lowercase kebab-case by convention |
+| Field         | Type                             | Required            | Notes                                                  |
+| ------------- | -------------------------------- | ------------------- | ------------------------------------------------------ |
+| `title`       | string                           | ✓                   | Also drives the filename on create                     |
+| `description` | text                             |                     | Used for SEO, cards, and RSS. 💡 Required for articles |
+| `status`      | `draft \| published \| archived` | ✓ (default `draft`) |                                                        |
+| `created`     | date `yyyy-MM-dd`                | ✓                   | Pages CMS defaults it to today ✅                      |
+| `updated`     | date                             |                     | Set manually when you "tend" a note                    |
+| `topics`      | reference[] → topics             |                     | Stored as paths, normalized to ids                     |
+| `tags`        | string[]                         |                     | Lowercase kebab-case by convention                     |
 
 Per type:
 
-| Type | Extra fields | URL |
-|---|---|---|
-| **note** | `stage: seedling \| budding \| evergreen`, `confidence?` | `/notes/<slug>/` |
-| **article** | `description` (required), `cover?`, `featured?` | `/articles/<slug>/` |
-| **bookmark** | `url` (required), `author?`, `source?` (site name), `via?` | `/bookmarks/<slug>/` |
-| **project** | `projectStatus: active \| paused \| complete \| abandoned`, `repo?`, `website?`, `started?` | `/projects/<slug>/` |
-| **topic** | `description`, `featured?` (pin on home page) | `/topics/<slug>/` |
+| Type         | Extra fields                                                                                | URL                  |
+| ------------ | ------------------------------------------------------------------------------------------- | -------------------- |
+| **note**     | `stage: seedling \| budding \| evergreen`, `confidence?`                                    | `/notes/<slug>/`     |
+| **article**  | `description` (required), `cover?`, `featured?`                                             | `/articles/<slug>/`  |
+| **bookmark** | `url` (required), `author?`, `source?` (site name), `via?`                                  | `/bookmarks/<slug>/` |
+| **project**  | `projectStatus: active \| paused \| complete \| abandoned`, `repo?`, `website?`, `started?` | `/projects/<slug>/`  |
+| **topic**    | `description`, `featured?` (pin on home page)                                               | `/topics/<slug>/`    |
 
 ### 3.3 Example frontmatter
 
@@ -199,7 +199,6 @@ topics:
   - src/content/topics/tools-for-thought.md
 tags: [memory, writing]
 ---
-
 Andy Matuschak's idea of [evergreen notes](/notes/evergreen-notes/) assumes notes get revisited…
 ```
 
@@ -215,7 +214,6 @@ created: 2026-11-20
 topics: [src/content/topics/digital-gardens.md]
 tags: [gardening]
 ---
-
 Best single overview of where gardens come from. Her six "patterns" map well to [my stage model](/notes/note-maturity/).
 ```
 
@@ -234,12 +232,12 @@ The full file is in [`examples/.pages.yml`](examples/.pages.yml). Key decisions 
 💡 Use three tiers, from most to least intentional:
 
 1. **Inline links**: the real structure. Written in prose, with context.
-2. **Topics**: a small, curated set (aim for fewer than 30). Each one is a *page you write*, with an intro and the entries that belong to it. They are first-class content, link targets, and they appear in the graph.
+2. **Topics**: a small, curated set (aim for fewer than 30). Each one is a _page you write_, with an intro and the entries that belong to it. They are first-class content, link targets, and they appear in the graph.
 3. **Tags**: cheap, free-form, unvalidated. Good for cross-cutting facets (`#til`, `#quote`, `#tool`). Tag pages are auto-generated lists.
 
-Avoid **categories** as a fourth system. Content *types* already play that role.
+Avoid **categories** as a fourth system. Content _types_ already play that role.
 
-Promotion path: when a tag accumulates enough entries and you have something to *say* about it, create a topic and move the entries over.
+Promotion path: when a tag accumulates enough entries and you have something to _say_ about it, create a topic and move the entries over.
 
 ### 3.6 Slugs and permalinks
 
@@ -250,21 +248,21 @@ Promotion path: when a tag accumulates enough entries and you have something to 
 
 ### 3.7 Images and assets
 
-| Option | How | Pros | Cons |
-|---|---|---|---|
-| **A. `public/media` (recommended start)** | ✅ `media: { input: public/media, output: /media }` | Verified Pages CMS pattern. Works in frontmatter and in the body. Zero config | No Astro image optimization (no resizing, no AVIF/WebP) |
-| B. `src/assets` with relative output | `input: src/assets/media`, `output: ../../assets/media` | Astro's `image()` schema helper and Markdown image optimization apply | ⚠️ Only works if every content file sits at the same depth (true with flat folders). Pages CMS previews of relative paths are unverified. **Spike before adopting** |
-| C. External bucket/CDN | ✅ Pages CMS Pro cloud storage (S3-compatible) | Keeps the repo small | Paid. Another moving part |
+| Option                                    | How                                                     | Pros                                                                          | Cons                                                                                                                                                                |
+| ----------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. `public/media` (recommended start)** | ✅ `media: { input: public/media, output: /media }`     | Verified Pages CMS pattern. Works in frontmatter and in the body. Zero config | No Astro image optimization (no resizing, no AVIF/WebP)                                                                                                             |
+| B. `src/assets` with relative output      | `input: src/assets/media`, `output: ../../assets/media` | Astro's `image()` schema helper and Markdown image optimization apply         | ⚠️ Only works if every content file sits at the same depth (true with flat folders). Pages CMS previews of relative paths are unverified. **Spike before adopting** |
+| C. External bucket/CDN                    | ✅ Pages CMS Pro cloud storage (S3-compatible)          | Keeps the repo small                                                          | Paid. Another moving part                                                                                                                                           |
 
 💡 Start with **A**, rename uploads with `rename: safe`, and compress images before upload. If image weight becomes a problem, spike **B** in one collection. Your content model doesn't change, only the path prefix (a one-line codemod).
 
 ### 3.8 Draft / published / archived workflow
 
-| Status | Built in production? | Listed? | RSS / sitemap? | Search index? |
-|---|---|---|---|---|
-| `draft` | No (built in `astro dev` only) | — | — | — |
-| `published` | Yes | Yes | Yes | Yes |
-| `archived` | Yes (URLs keep working) | Hidden from indexes. Shown on its page with an "archived" banner | No | Optional |
+| Status      | Built in production?           | Listed?                                                          | RSS / sitemap? | Search index? |
+| ----------- | ------------------------------ | ---------------------------------------------------------------- | -------------- | ------------- |
+| `draft`     | No (built in `astro dev` only) | —                                                                | —              | —             |
+| `published` | Yes                            | Yes                                                              | Yes            | Yes           |
+| `archived`  | Yes (URLs keep working)        | Hidden from indexes. Shown on its page with an "archived" banner | No             | Optional      |
 
 - All filtering lives in `isVisible()` / `isListed()` in `garden.ts`, never in individual pages.
 - Pages CMS has no built-in editorial state ✅ (a date "doesn't schedule anything"), so `status` is the workflow.
@@ -290,23 +288,24 @@ See [`examples/content.config.ts`](examples/content.config.ts). Highlights:
 ```astro
 ---
 // src/pages/[collection]/[id].astro
-import { render } from 'astro:content';
-import { GARDEN_COLLECTIONS, getGarden } from '../../lib/garden';
-import EntryLayout from '../../layouts/EntryLayout.astro';
+import { render } from 'astro:content'
+import { GARDEN_COLLECTIONS, getGarden } from '../../lib/garden'
+import EntryLayout from '../../layouts/EntryLayout.astro'
 
 export async function getStaticPaths() {
-  const garden = await getGarden();
+  const garden = await getGarden()
   return garden.entries.map((entry) => ({
     params: { collection: entry.collection, id: entry.id },
     props: { entry },
-  }));
+  }))
 }
 
-const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const garden = await getGarden();
-const backlinks = garden.backlinksOf(entry);
+const { entry } = Astro.props
+const { Content, headings } = await render(entry)
+const garden = await getGarden()
+const backlinks = garden.backlinksOf(entry)
 ---
+
 <EntryLayout entry={entry} headings={headings} backlinks={backlinks}>
   <Content />
 </EntryLayout>
@@ -337,7 +336,7 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 4. **Warn on dead links** (links to missing or draft entries) at build time.
 5. Combine signals into **"related"**: a shared topic counts 3, mutual links 2, a shared tag 1. Take the top N.
 
-💡 Regex over raw Markdown is deliberately simple. It is good enough because *you* control the link syntax. If it ever isn't, swap in an mdast walk (`mdast-util-from-markdown`) behind the same function signature.
+💡 Regex over raw Markdown is deliberately simple. It is good enough because _you_ control the link syntax. If it ever isn't, swap in an mdast walk (`mdast-util-from-markdown`) behind the same function signature.
 
 ### 4.6 Search
 
@@ -367,12 +366,12 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 
 ## 5. Design and user experience
 
-**Philosophy:** a garden is a *place you wander*, not a feed you scroll. Design for depth (following links) over recency.
+**Philosophy:** a garden is a _place you wander_, not a feed you scroll. Design for depth (following links) over recency.
 
 - **Typography first:** a reading measure of 60–72ch, 1.6–1.7 line height, a serif for body text and a sans for UI and meta, generous spacing between paragraphs. Body size 18–20px on desktop.
 - **Home page:** a short intro, pinned **topics** (featured), "recently tended" (sorted by `updated`), "evergreens", and a quiet link to everything. No pagination, no hero image.
 - **Clear hierarchy on an entry page:** type and stage first (small caps label), then the title, then meta (planted/tended dates and topics), the body, and finally "Linked from" (backlinks with context), "Related", and "Topics".
-- **Contextual navigation:** breadcrumb-like `Notes / Spaced repetition`, topic chips, and backlinks *below* the content. On wide screens, put the table of contents and backlinks in a sticky right margin (a `grid-template-columns: 1fr min(70ch, 100%) 1fr` layout makes this easy).
+- **Contextual navigation:** breadcrumb-like `Notes / Spaced repetition`, topic chips, and backlinks _below_ the content. On wide screens, put the table of contents and backlinks in a sticky right margin (a `grid-template-columns: 1fr min(70ch, 100%) 1fr` layout makes this easy).
 - **Visual distinction by type**, subtle and consistent:
   - **Note**: a growth icon by stage (🌱 seedling / 🌿 budding / 🌳 evergreen), with an SVG plus a text label.
   - **Article**: larger title, drop cap or lead paragraph, table of contents.
@@ -388,36 +387,36 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 
 ### Official documentation
 
-| Resource | Why it's useful |
-|---|---|
-| [Astro: Content collections](https://docs.astro.build/en/guides/content-collections/) | The canonical guide to loaders, schemas, `reference()`, querying, and rendering. Covers build-time and live collections |
-| [Astro: Upgrade to v6](https://docs.astro.build/en/guides/upgrade-to/v6/) | Explains the Content Layer-only world, Zod 4, the `astro/zod` import, Node 22.12. Essential if you copy older tutorials, which are mostly Astro 4/5 |
-| [Astro: Upgrade to v7](https://docs.astro.build/en/guides/upgrade-to/v7/) | The Sätteri Markdown switch, how to stay on remark/rehype, and the reserved `src/fetch.ts` |
-| [Astro: Markdown](https://docs.astro.build/en/guides/markdown-content/) | Sätteri vs unified config syntax, built-in GFM, heading IDs |
-| [Astro: Images](https://docs.astro.build/en/guides/images/) | `src/` vs `public/` image handling and the `image()` schema helper. Read before choosing image option B |
-| [Astro: RSS recipe](https://docs.astro.build/en/recipes/rss/) and [@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/) | Official, minimal feed and sitemap setup |
-| [Pages CMS docs](https://pagescms.org/docs/) | Particularly [Collections & files](https://pagescms.org/docs/configuration/content/), [Fields](https://pagescms.org/docs/configuration/fields/), [Reference](https://pagescms.org/docs/configuration/fields/reference/), [Filenames](https://pagescms.org/docs/configuration/content/filename/), [Views](https://pagescms.org/docs/configuration/content/view/), [Media](https://pagescms.org/docs/configuration/media/), [Components](https://pagescms.org/docs/configuration/components/) |
-| [Pages CMS source (GitHub)](https://github.com/pagescms/pagescms) | Issues and Discussions are where limitations show up first (for example, a stale-config caching question from September 2026) |
-| [Pagefind](https://pagefind.app/) | Static search. The docs cover filters, `data-pagefind-body`, and UI customization |
+| Resource                                                                                                                                             | Why it's useful                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Astro: Content collections](https://docs.astro.build/en/guides/content-collections/)                                                                | The canonical guide to loaders, schemas, `reference()`, querying, and rendering. Covers build-time and live collections                                                                                                                                                                                                                                                                                                                                                                     |
+| [Astro: Upgrade to v6](https://docs.astro.build/en/guides/upgrade-to/v6/)                                                                            | Explains the Content Layer-only world, Zod 4, the `astro/zod` import, Node 22.12. Essential if you copy older tutorials, which are mostly Astro 4/5                                                                                                                                                                                                                                                                                                                                         |
+| [Astro: Upgrade to v7](https://docs.astro.build/en/guides/upgrade-to/v7/)                                                                            | The Sätteri Markdown switch, how to stay on remark/rehype, and the reserved `src/fetch.ts`                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [Astro: Markdown](https://docs.astro.build/en/guides/markdown-content/)                                                                              | Sätteri vs unified config syntax, built-in GFM, heading IDs                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| [Astro: Images](https://docs.astro.build/en/guides/images/)                                                                                          | `src/` vs `public/` image handling and the `image()` schema helper. Read before choosing image option B                                                                                                                                                                                                                                                                                                                                                                                     |
+| [Astro: RSS recipe](https://docs.astro.build/en/recipes/rss/) and [@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/) | Official, minimal feed and sitemap setup                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [Pages CMS docs](https://pagescms.org/docs/)                                                                                                         | Particularly [Collections & files](https://pagescms.org/docs/configuration/content/), [Fields](https://pagescms.org/docs/configuration/fields/), [Reference](https://pagescms.org/docs/configuration/fields/reference/), [Filenames](https://pagescms.org/docs/configuration/content/filename/), [Views](https://pagescms.org/docs/configuration/content/view/), [Media](https://pagescms.org/docs/configuration/media/), [Components](https://pagescms.org/docs/configuration/components/) |
+| [Pages CMS source (GitHub)](https://github.com/pagescms/pagescms)                                                                                    | Issues and Discussions are where limitations show up first (for example, a stale-config caching question from September 2026)                                                                                                                                                                                                                                                                                                                                                               |
+| [Pagefind](https://pagefind.app/)                                                                                                                    | Static search. The docs cover filters, `data-pagefind-body`, and UI customization                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ### Garden thinking (concepts, not code)
 
-| Resource | Why |
-|---|---|
-| [Maggie Appleton: A Brief History & Ethos of the Digital Garden](https://maggieappleton.com/garden-history) | The definitive essay. Its patterns (topography over timelines, continuous growth, imperfection) justify most design choices above |
-| [Andy Matuschak: Evergreen notes](https://notes.andymatuschak.org/Evergreen_notes) | The source of the "evergreen" concept. Explains why it's a *maturity*, not a format |
-| [Quartz](https://quartz.jzhao.xyz/) | Not Astro, but the most polished open-source reference for backlinks, graph, popover previews, and search UX. Borrow ideas, not code |
+| Resource                                                                                                    | Why                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Maggie Appleton: A Brief History & Ethos of the Digital Garden](https://maggieappleton.com/garden-history) | The definitive essay. Its patterns (topography over timelines, continuous growth, imperfection) justify most design choices above    |
+| [Andy Matuschak: Evergreen notes](https://notes.andymatuschak.org/Evergreen_notes)                          | The source of the "evergreen" concept. Explains why it's a _maturity_, not a format                                                  |
+| [Quartz](https://quartz.jzhao.xyz/)                                                                         | Not Astro, but the most polished open-source reference for backlinks, graph, popover previews, and search UX. Borrow ideas, not code |
 
 ### Astro garden implementations (found via search; check recent commit activity before borrowing)
 
-| Repo | What to look at |
-|---|---|
-| [stereobooster/astro-digital-garden](https://astro-digital-garden.stereobooster.com/recipes/backlinks/) | A "recipes" site covering backlinks, graph, wikilinks, and search in Astro. The best single reference for phase 6+ |
-| [withastro/roadmap #689: Content collection as a graph](https://github.com/withastro/roadmap/discussions/689) | Background on why graphs and backlinks aren't built into Astro, and the community patterns |
-| [malcolmbastien/sprout](https://github.com/malcolmbastien/sprout) | Maturity states (seeds/sprouts/evergreen) and Git-history-based growth tracking |
-| [annie-seaward/astro-stacked-digital-garden](https://github.com/annie-seaward/astro-stacked-digital-garden) | Stacked-notes (Andy Matuschak–style) navigation, which is a phase 8 idea |
-| [Veka theme](https://astro.build/themes/details/veka/) | Wikilinks + Pagefind + folder routing in a minimal starter |
-| [wikibonsai/astro-wikibonsai](https://github.com/wikibonsai/astro-wikibonsai) | A more opinionated knowledge-graph layer. Useful to see how far the idea can go |
+| Repo                                                                                                          | What to look at                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [stereobooster/astro-digital-garden](https://astro-digital-garden.stereobooster.com/recipes/backlinks/)       | A "recipes" site covering backlinks, graph, wikilinks, and search in Astro. The best single reference for phase 6+ |
+| [withastro/roadmap #689: Content collection as a graph](https://github.com/withastro/roadmap/discussions/689) | Background on why graphs and backlinks aren't built into Astro, and the community patterns                         |
+| [malcolmbastien/sprout](https://github.com/malcolmbastien/sprout)                                             | Maturity states (seeds/sprouts/evergreen) and Git-history-based growth tracking                                    |
+| [annie-seaward/astro-stacked-digital-garden](https://github.com/annie-seaward/astro-stacked-digital-garden)   | Stacked-notes (Andy Matuschak–style) navigation, which is a phase 8 idea                                           |
+| [Veka theme](https://astro.build/themes/details/veka/)                                                        | Wikilinks + Pagefind + folder routing in a minimal starter                                                         |
+| [wikibonsai/astro-wikibonsai](https://github.com/wikibonsai/astro-wikibonsai)                                 | A more opinionated knowledge-graph layer. Useful to see how far the idea can go                                    |
 
 ---
 
@@ -438,7 +437,7 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 - **Files:** `src/content.config.ts`, 2–3 sample files per type, `src/lib/garden.ts` (status filter + `urlFor` only).
 - **Dependencies:** Phase 1.
 - **Decisions:** frontmatter key names (`created` vs `date`, and so on). **They are hard to change later**, so lock them now.
-- **Pitfalls:** Zod 4 `.default()` must match the *output* type. A YAML `2026-11-14` parses as a `Date` while a quoted one parses as a string: `z.coerce.date()` handles both.
+- **Pitfalls:** Zod 4 `.default()` must match the _output_ type. A YAML `2026-11-14` parses as a `Date` while a quoted one parses as a string: `z.coerce.date()` handles both.
 - **Done when:** `astro check` passes, a bad `status` value fails the build, and `getCollection` returns typed data.
 
 ### Phase 3: Pages CMS + GitHub
@@ -484,15 +483,15 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 
 ### Phase 8: Optional enhancements (each independent)
 
-| Enhancement | Approach | Notes |
-|---|---|---|
-| Graph view | `pages/graph.json.ts` from `garden.ts`. A `/graph` page with one island (d3-force or `force-graph`, `client:visible`) | Also consider a small *local* graph on each note (1–2 hops) instead of a global hairball |
-| Wikilinks | A Sätteri plugin, or `unified()` + `@flowershow/remark-wiki-link`, resolving against `garden.ts` | Also extend the backlink regex to `[[...]]` |
-| Hover previews | A small vanilla script that fetches a target page's `<meta name="description">` or a `/previews.json` | Keep it under 2 KB |
-| "Last tended" from Git | Read `git log -1 --format=%cI -- <file>` at build time | Needs full clone depth on the host |
-| OG images | `astro-og-canvas` or Satori at build time | |
-| Redirects | An `aliases` field → generated redirect pages | Lets you allow rename safely |
-| Image optimization | Media option B (spike first) | |
+| Enhancement            | Approach                                                                                                              | Notes                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Graph view             | `pages/graph.json.ts` from `garden.ts`. A `/graph` page with one island (d3-force or `force-graph`, `client:visible`) | Also consider a small _local_ graph on each note (1–2 hops) instead of a global hairball |
+| Wikilinks              | A Sätteri plugin, or `unified()` + `@flowershow/remark-wiki-link`, resolving against `garden.ts`                      | Also extend the backlink regex to `[[...]]`                                              |
+| Hover previews         | A small vanilla script that fetches a target page's `<meta name="description">` or a `/previews.json`                 | Keep it under 2 KB                                                                       |
+| "Last tended" from Git | Read `git log -1 --format=%cI -- <file>` at build time                                                                | Needs full clone depth on the host                                                       |
+| OG images              | `astro-og-canvas` or Satori at build time                                                                             |                                                                                          |
+| Redirects              | An `aliases` field → generated redirect pages                                                                         | Lets you allow rename safely                                                             |
+| Image optimization     | Media option B (spike first)                                                                                          |                                                                                          |
 
 ---
 
@@ -510,16 +509,16 @@ See [`examples/garden.ts`](examples/garden.ts). How it works:
 
 ### Dependencies
 
-| Package | When | Purpose |
-|---|---|---|
-| `astro` | Phase 1 | Framework |
-| `@astrojs/rss` | Phase 7 | Feeds |
-| `@astrojs/sitemap` | Phase 7 | Sitemap |
-| `pagefind` (dev) | Phase 7 | Search index |
-| `@astrojs/check`, `typescript` (dev) | Phase 1 | CI type checks |
-| `@astrojs/mdx` | Only if needed | Components in prose |
-| `@astrojs/markdown-remark` | Only if you need remark/rehype plugins | Opt back into unified |
-| a graph lib (`force-graph` / `d3-force`) | Phase 8 | Graph island |
+| Package                                  | When                                   | Purpose               |
+| ---------------------------------------- | -------------------------------------- | --------------------- |
+| `astro`                                  | Phase 1                                | Framework             |
+| `@astrojs/rss`                           | Phase 7                                | Feeds                 |
+| `@astrojs/sitemap`                       | Phase 7                                | Sitemap               |
+| `pagefind` (dev)                         | Phase 7                                | Search index          |
+| `@astrojs/check`, `typescript` (dev)     | Phase 1                                | CI type checks        |
+| `@astrojs/mdx`                           | Only if needed                         | Components in prose   |
+| `@astrojs/markdown-remark`               | Only if you need remark/rehype plugins | Opt back into unified |
+| a graph lib (`force-graph` / `d3-force`) | Phase 8                                | Graph island          |
 
 No UI framework, no CSS framework, no date library (`Intl.DateTimeFormat` is enough).
 

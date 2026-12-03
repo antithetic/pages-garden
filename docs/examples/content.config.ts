@@ -1,20 +1,26 @@
 // src/content.config.ts — Astro 6+/7 Content Layer collections.
 // Keys MUST match .pages.yml field names.
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
+import { defineCollection } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
 
 /** Pages CMS `reference` fields store a file path by default:
  *  "src/content/topics/learning.md" -> "learning" (the Astro entry id). */
 const pathToId = (value: string) =>
-  value.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+  value
+    .split('/')
+    .pop()!
+    .replace(/\.(md|mdx)$/, '')
 
-const tag = z.string().trim().toLowerCase();
+const tag = z.string().trim().toLowerCase()
 
 /** Form-based editors often save an emptied field as "" rather than removing it.
  *  Treat "" / null as "not set" for every optional field. */
 const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((v) => (v === '' || v == null ? undefined : v), schema.optional());
+  z.preprocess(
+    (v) => (v === '' || v == null ? undefined : v),
+    schema.optional(),
+  )
 
 const base = z.object({
   title: z.string().min(1),
@@ -25,18 +31,20 @@ const base = z.object({
   updated: optional(z.coerce.date()),
   topics: z.array(z.string().transform(pathToId)).default([]),
   tags: z.array(tag).default([]),
-});
+})
 
 const loaderFor = (folder: string) =>
-  glob({ pattern: '[^_]*.md', base: `./src/content/${folder}` });
+  glob({ pattern: '[^_]*.md', base: `./src/content/${folder}` })
 
 const notes = defineCollection({
   loader: loaderFor('notes'),
   schema: base.extend({
     stage: z.enum(['seedling', 'budding', 'evergreen']).default('seedling'),
-    confidence: optional(z.enum(['speculative', 'exploring', 'fairly-confident', 'confident'])),
+    confidence: optional(
+      z.enum(['speculative', 'exploring', 'fairly-confident', 'confident']),
+    ),
   }),
-});
+})
 
 const articles = defineCollection({
   loader: loaderFor('articles'),
@@ -45,7 +53,7 @@ const articles = defineCollection({
     cover: optional(z.string()), // "/media/x.jpg" (media option A)
     featured: z.boolean().default(false),
   }),
-});
+})
 
 const bookmarks = defineCollection({
   loader: loaderFor('bookmarks'),
@@ -55,22 +63,24 @@ const bookmarks = defineCollection({
     source: optional(z.string()),
     via: optional(z.string()),
   }),
-});
+})
 
 const projects = defineCollection({
   loader: loaderFor('projects'),
   schema: base.extend({
-    projectStatus: z.enum(['active', 'paused', 'complete', 'abandoned']).default('active'),
+    projectStatus: z
+      .enum(['active', 'paused', 'complete', 'abandoned'])
+      .default('active'),
     repo: optional(z.url()),
     website: optional(z.url()),
   }),
-});
+})
 
 const topics = defineCollection({
   loader: loaderFor('topics'),
   schema: base.omit({ topics: true }).extend({
     featured: z.boolean().default(false),
   }),
-});
+})
 
-export const collections = { notes, articles, bookmarks, projects, topics };
+export const collections = { notes, articles, bookmarks, projects, topics }
